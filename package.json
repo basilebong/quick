@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@10.34.7",
+  "packageManager": "pnpm@10.34.9",
   "license": "Elastic-2.0",
   "scripts": {
     "hooks:install": "lefthook install",
@@ -15,12 +15,12 @@
     "check:source": "bun ./scripts/check-source.ts",
     "format": "biome format --write .",
     "lint:fix": "biome check --write .",
-    "auth:generate": "bunx --bun auth@1.7.14 generate --config better-auth.config.ts --output packages/core/src/server/auth/schema.ts --yes",
+    "auth:generate": "bunx --bun auth@1.7.15 generate --config better-auth.config.ts --output packages/core/src/server/auth/schema.ts --yes",
     "db:generate": "bun --bun drizzle-kit generate",
     "db:migrate": "bun --bun ./scripts/migrate.ts"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.2",
+    "@biomejs/biome": "2.6.4",
     "@commitlint/cli": "21.2.4",
     "@commitlint/config-conventional": "21.2.4",
     "@types/react": "19.3.0",
@@ -29,7 +29,7 @@
     "drizzle-kit": "0.31.11",
     "drizzle-orm": "0.45.4",
     "lefthook": "2.2.2",
-    "oxc-parser": "0.155.0",
+    "oxc-parser": "0.157.0",
     "typescript": "7.0.2"
   },
   "engines": {
@@ -38,7 +38,7 @@
   "pnpm": {
     "overrides": {
       "esbuild@<0.25.0": ">=0.25.0",
-      "glob@>=9.0.0 <14.0.2": "14.0.3"
+      "glob@>=9.0.0 <14.0.6": "14.0.6"
     }
   }
 }

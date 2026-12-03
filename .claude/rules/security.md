@@ -79,8 +79,9 @@ Below-gate advisories are not deferred, but are recorded so the next audit re-ch
   (latest) → `deepmerge@4.3.1` (latest). No patched version exists, so neither an upgrade
   nor an override can clear it. Build-time only: it merges rollup plugin options from our
   own `vite.config.ts`, never untrusted input, and it is not in the runtime image's bundle.
-  It is below `--audit-level=moderate`, so it needs no `ignoreGhsas` entry. **Re-check when
-  `deepmerge` or `@rollup/plugin-node-resolve` publishes a new release.**
+  It is below `--audit-level=moderate`, so it needs no `ignoreGhsas` entry. Re-checked 2026-12-03:
+  both are unchanged. **Re-check when `deepmerge` or `@rollup/plugin-node-resolve` publishes a
+  new release.**
 
 Do not add further entries without the same three things here: the ID, why we are not
 exposed, and the condition that removes it. Never lower `--audit-level` to dodge an
@@ -103,25 +104,29 @@ comments, so each override is justified here:
   `drizzle-kit@0.31.11` (still latest stable): its published `dependencies` still list
   `@esbuild-kit/esm-loader: ^2.5.5`, and a fresh resolve without the override still
   pulls `esbuild@0.18.20` and fails the audit. Re-verified 2026-10-22, 2026-10-29,
-  2026-11-12 and 2026-11-19: `0.31.11` is still `latest` (`1.0.0` is only at `rc.5`), and
-  removing the override still resolves `esbuild@0.18.20` and fails the audit. **Remove when
-  `drizzle-kit` drops `@esbuild-kit/esm-loader`.**
-- **`glob@>=9.0.0 <14.0.2` → `14.0.3`** (GHSA-3g3m-2fjr-6pw4, AbortSignal cancellation
-  bypass; also clears GHSA-g3hv-75wg-m249 in `minimatch@<11.0.1`, because glob 14 depends
-  on `minimatch@^11.0.2`). `vite-plugin-pwa@2.0.0` → `workbox-build@7.4.1` declares
-  `glob: ^11.0.1`; both are `latest` (`workbox-build`'s `next` tag is the older 6.4.0), and
-  the 11.x line ends at the vulnerable 11.1.0. The advisory's patched range exists only in
-  14.x (the 13.0.7 backport is still inside the published vulnerable range). glob 14 is
-  compatible for workbox: it removed the CLI and changed matcher internals, but
-  `workbox-build`'s only call is `globSync(pattern, { cwd, follow, ignore })`, which 14
-  keeps. Verified 2026-11-12: the generated `sw.js` precache list is identical (22 entries)
-  with glob 11.1.0 and 14.0.3. Pinned exactly, not `>=`, so a fresh resolve cannot pull a
-  days-old glob release: 14.0.3 and its new transitives (`minimatch@11.0.3`,
-  `path-scurry@3.0.0`, `@isaacs/nonrecursive-glob-match@1.0.3`) were resolved as the
-  newest releases at least 14 days old on 2026-11-12. None ships npm provenance attestations.
-  Re-verified 2026-11-19: `workbox-build@7.4.1` is still `latest` with `glob: ^11.0.1`, removing
-  the override resolves `glob@11.1.0` and fails the audit, and 14.0.3 has no advisories (14.0.4+
-  are still inside the 30-day window). **Remove when `workbox-build` depends on `glob@>=14.0.2`.**
+  2026-11-12, 2026-11-19 and 2026-12-03: `0.31.11` is still `latest` (`1.0.0` is only at
+  `rc.6`), and removing the override still resolves `esbuild@0.18.20` and fails the audit.
+  **Remove when `drizzle-kit` drops `@esbuild-kit/esm-loader`.**
+- **`glob@>=9.0.0 <14.0.6` → `14.0.6`** (GHSA-3g3m-2fjr-6pw4, AbortSignal cancellation
+  bypass, and GHSA-qxr8-q827-836c, `ignore` patterns skip the `braceExpandMax` limit).
+  `vite-plugin-pwa@2.0.0` → `workbox-build@7.4.1` declares `glob: ^11.0.1`; both are `latest`
+  (`workbox-build`'s `next` tag is the older 6.4.0), and the 11.x line ends at the vulnerable
+  11.1.0. The patched range for both advisories exists only in 14.0.6+ (the 13.x backports are
+  inside the published vulnerable ranges). glob 14 is compatible for workbox: it removed the CLI
+  and changed matcher internals, but `workbox-build`'s only call is
+  `globSync(pattern, { cwd, follow, ignore })`, which 14 keeps. Pinned exactly, not `>=`, so a
+  fresh resolve cannot pull a days-old glob release. 14.0.6 (2026-11-12) is the newest glob
+  security release; 14.0.7 only fixes an abort-listener leak and 15.x is a new major. glob 14.0.6
+  depends on `minimatch@^11.0.5`, which the lockfile holds at **11.0.9** (2026-11-16): 11.0.8 is
+  the release that patches GHSA-cf2h-pxjq-68xw (high), GHSA-c859-jr93-m5j4 and
+  GHSA-hqmv-qgp3-jx75, and 11.0.9 fixes a matching bug in extglob range handling; 11.0.10
+  (2026-11-30, a `__proto__`-options hardening with no advisory) was still days old, so the
+  lockfile was resolved with a temporary override that was removed before commit. That
+  `minimatch` version is a lockfile pin only — a `pnpm update` can move it. Verified 2026-12-03:
+  the generated `sw.js` precache list is identical (22 entries) to the 14.0.3 build and the
+  Workbox runtime file is byte-identical. Re-verified 2026-12-03: `workbox-build@7.4.1` is still
+  `latest` with `glob: ^11.0.1`, and removing the override resolves `glob@11.1.0` and fails the
+  audit (3 moderate). **Remove when `workbox-build` depends on `glob@>=14.0.6`.**
 
 Overrides are not a substitute for a real upgrade. Every entry above must be re-checked
 on each dependency audit and dropped as soon as the upstream chain is fixed.
